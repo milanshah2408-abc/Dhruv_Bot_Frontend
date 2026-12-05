@@ -1,0 +1,295 @@
+.mt5-account-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 0 0 18px;
+  padding: 14px 18px;
+  border: 1px solid rgba(154, 165, 208, .14);
+  border-radius: 14px;
+  background: linear-gradient(110deg, rgba(20, 26, 44, .9), rgba(15, 19, 34, .82));
+}
+
+.mt5-account-strip.is-connected {
+  border-color: rgba(76, 221, 176, .28);
+}
+
+.mt5-connection,
+.mt5-values {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.mt5-connection > i {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+  background: #f5c575;
+  box-shadow: 0 0 12px rgba(245, 197, 117, .55);
+}
+
+.mt5-account-strip.is-connected .mt5-connection > i {
+  background: #4cddb0;
+  box-shadow: 0 0 12px rgba(76, 221, 176, .6);
+}
+
+.mt5-connection > div,
+.mt5-values > div {
+  display: grid;
+  gap: 4px;
+}
+
+.mt5-connection b,
+.mt5-values b {
+  color: #e8eaf3;
+  font-size: 12px;
+  letter-spacing: .04em;
+}
+
+.mt5-connection small,
+.mt5-values small,
+.mt5-safety-note {
+  color: #8d96ad;
+  font-size: 10px;
+}
+
+.mt5-values {
+  gap: 28px;
+}
+
+.mt5-values small {
+  letter-spacing: .12em;
+}
+
+.mt5-safety-note {
+  text-align: right;
+}
+
+.mt5-kpi-card {
+  display: flex;
+  min-height: 115px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 7px;
+}
+
+.mt5-kpi-card.is-connected {
+  border-color: rgba(76, 221, 176, .28);
+}
+
+.mt5-kpi-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 18px;
+}
+
+.mt5-kpi-heading b {
+  color: #e8eaf3;
+  font: 600 12px "DM Mono";
+  letter-spacing: .035em;
+}
+
+.mt5-kpi-card.is-connected .mt5-kpi-heading b {
+  color: #4cddb0;
+}
+
+.mt5-kpi-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #f5c575;
+}
+
+.mt5-kpi-card.is-connected .mt5-kpi-dot {
+  background: #4cddb0;
+  box-shadow: 0 0 9px rgba(76, 221, 176, .6);
+}
+
+.mt5-kpi-values {
+  width: 100%;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.mt5-kpi-values b {
+  font-size: 14px;
+}
+
+.mt5-kpi-values small {
+  font-size: 9px;
+}
+
+.mt5-order-row {
+  display: grid;
+  gap: 5px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(154, 165, 208, .12);
+}
+
+.mt5-order-row > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #e8eaf3;
+  font-size: 11px;
+}
+
+.mt5-order-row > div span,
+.mt5-order-row small {
+  color: #8d96ad;
+  font-size: 10px;
+}
+
+.manual-trade-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.manual-trade-fields label {
+  display: grid;
+  gap: 7px;
+  color: #aab2c8;
+  font-size: 10px;
+}
+
+.manual-level-previews {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+
+.manual-level-preview {
+  display: grid;
+  gap: 6px;
+  padding: 11px;
+  border: 1px solid rgba(154, 165, 208, .14);
+  border-radius: 8px;
+  color: #aab2c8;
+  font-size: 10px;
+}
+
+.manual-level-preview b {
+  color: #e8eaf3;
+  font: 600 10px "DM Mono";
+}
+
+.manual-trade-fields input,
+.manual-trade-fields select {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid rgba(154, 165, 208, .2);
+  border-radius: 6px;
+  outline: none;
+  background: rgba(8, 10, 20, .72);
+  color: #e8eaf3;
+  font: 11px "DM Mono";
+}
+
+.manual-trade-fields input:focus,
+.manual-trade-fields select:focus {
+  border-color: rgba(76, 221, 176, .55);
+}
+
+.manual-trade-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.manual-trade-actions button {
+  min-width: 128px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #101523;
+  font: 700 10px "DM Mono";
+  cursor: pointer;
+}
+
+.manual-trade-actions .manual-buy {
+  background: #4cddb0;
+}
+
+.manual-trade-actions .manual-sell {
+  background: #f07f88;
+}
+
+.manual-trade-actions button:disabled {
+  cursor: not-allowed;
+  opacity: .42;
+}
+
+.manual-trade-message {
+  margin: 10px 0 0;
+  color: #aab2c8;
+  font-size: 10px;
+}
+
+.manual-trade-message.error {
+  color: #f07f88;
+}
+
+.manual-trade-message.success {
+  color: #4cddb0;
+}
+
+.lower-grid > .lower-panel.manual-trade-panel:nth-child(2) {
+  display: block;
+}
+
+.small-toggle:disabled {
+  cursor: not-allowed;
+  opacity: .48;
+}
+
+.symbol-switch {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid rgba(154, 165, 208, .16);
+  border-radius: 6px;
+  background: rgba(8, 10, 20, .72);
+}
+
+.symbol-switch button {
+  border: 0;
+  border-radius: 4px;
+  padding: 7px 9px;
+  background: transparent;
+  color: #8d96ad;
+  font: 600 10px "DM Mono";
+  cursor: pointer;
+}
+
+.symbol-switch button.selected {
+  background: rgba(76, 221, 176, .12);
+  color: #4cddb0;
+}
+
+@media (max-width: 720px) {
+  .mt5-account-strip {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .mt5-values {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .mt5-safety-note {
+    text-align: left;
+  }
+}
