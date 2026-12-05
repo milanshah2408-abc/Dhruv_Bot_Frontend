@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { AnimatePresence, motion } from "framer-motion";
 import { Activity, ArrowUpRight, BookOpen, Check, ChevronDown, Command, Crosshair, Download, FlaskConical, History, LayoutDashboard, LogOut, Pause, Play, Radio, Rocket, Settings2, Shield, Sparkles, Target, Zap } from "lucide-react";
 import { ManualTradePanel } from "./ManualTradePanel";
+import { API_WEBSOCKET_URL, apiFetch } from "./api";
 import agent1Logo from "./assets/agents/agent1.jpg";
 import agent2Logo from "./assets/agents/agent2.jpg";
 import agent3Logo from "./assets/agents/agent3.jpg";
@@ -54,7 +55,7 @@ function LiveMarketChart({ instrument, label, interval }: { instrument: string; 
   const viewportRef = useRef<HTMLDivElement>(null);
   const loadChart = useCallback(async (count: number, start: number) => {
     try {
-      const response = await fetch(`/api/live-chart/${instrument}?interval=${interval}&count=${count}&start=${start}`, { cache: "no-store" });
+      const response = await apiFetch(`/api/live-chart/${instrument}?interval=${interval}&count=${count}&start=${start}`, { cache: "no-store" });
       const result = await response.json();
       if (!response.ok) throw new Error(result.detail ?? "Live chart data is unavailable.");
       setBars((current) => mergeChartBars(current, result.bars));
@@ -243,7 +244,7 @@ function TradeHistoryPanel() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch(`/api/trade-history${queryString ? `?${queryString}` : ""}`);
+      const response = await apiFetch(`/api/trade-history${queryString ? `?${queryString}` : ""}`);
       const result = await response.json();
       if (!response.ok) throw new Error(result.detail ?? "Could not load paper trade history.");
       setHistory(result);
@@ -258,7 +259,7 @@ function TradeHistoryPanel() {
   const exportHistory = async () => {
     setError("");
     try {
-      const response = await fetch(`/api/trade-history.xlsx${queryString ? `?${queryString}` : ""}`);
+      const response = await apiFetch(`/api/trade-history.xlsx${queryString ? `?${queryString}` : ""}`);
       if (!response.ok) {
         const result = await response.json();
         throw new Error(result.detail ?? "Could not export paper trade history.");
@@ -399,7 +400,7 @@ function App() {
   const [authError, setAuthError] = useState("");
   const checkAuth = useCallback(async () => {
     try {
-      const response = await fetch("/api/auth/status");
+      const response = await apiFetch("/api/auth/status");
       if (!response.ok) throw new Error("Authentication service unavailable.");
       setAuth(await response.json());
     } catch {
@@ -415,7 +416,7 @@ function App() {
     event.preventDefault();
     setAuthError("");
     try {
-      const response = await fetch("/api/auth/login", {
+      const response = await apiFetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
@@ -429,7 +430,7 @@ function App() {
     }
   };
   const logout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await apiFetch("/api/auth/logout", { method: "POST" });
     setAuth((current) => current ? { ...current, authenticated: false } : current);
   };
   if (!auth) {
@@ -468,7 +469,7 @@ function TradingDesk({ onLogout }: { onLogout?: () => void }) {
     if (accountStatusLoading.current) return;
     accountStatusLoading.current = true;
     try {
-      const response = await fetch("/api/status");
+      const response = await apiFetch("/api/status");
       if (!response.ok) throw new Error("Account metrics unavailable.");
       const result: AccountStatus = await response.json();
       setAccount(result);
@@ -509,7 +510,7 @@ function TradingDesk({ onLogout }: { onLogout?: () => void }) {
   }, [notify, notifyTrade]);
   const loadData = useCallback(async (quiet = false) => {
     try {
-      const [candleResponse, journalResponse, tradesResponse] = await Promise.all([fetch(`/api/candles/${symbol}`), fetch("/api/journal"), fetch("/api/trades")]);
+      const [candleResponse, journalResponse, tradesResponse] = await Promise.all([apiFetch(`/api/candles/${symbol}`), apiFetch("/api/journal"), apiFetch("/api/trades")]);
       if (candleResponse.ok) setBars(await candleResponse.json());
       if (journalResponse.ok) setJournal(await journalResponse.json());
       if (tradesResponse.ok) {
@@ -548,7 +549,7 @@ function TradingDesk({ onLogout }: { onLogout?: () => void }) {
   const runDemo = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await fetch(`/api/demo/${symbol}`, { method: "POST" });
+      const response = await apiFetch(`/api/demo/${symbol}`, { method: "POST" });
       if (!response.ok) {
         const error = await response.json();
         throw new Error(error.detail ?? "The paper replay is unavailable.");
@@ -575,7 +576,7 @@ function TradingDesk({ onLogout }: { onLogout?: () => void }) {
   }, [loadData, loadAccountStatus]);
   useEffect(() => {
     let socket: WebSocket | null = null, retry: number;
-    const connect = () => { socket = new WebSocket(`${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/ws`);
+    const connect = () => { socket = new WebSocket(API_WEBSOCKET_URL);
       socket.onmessage = (event) => { const message = JSON.parse(event.data) as { payload: Cycle }; setAgents(message.payload.agents); if (message.payload.instrument === symbol) setCycle((current) => current ?? message.payload); };
       socket.onclose = () => { retry = window.setTimeout(connect, 3000); }; };
     connect(); return () => { window.clearTimeout(retry); socket?.close(); };
@@ -585,7 +586,7 @@ function TradingDesk({ onLogout }: { onLogout?: () => void }) {
     let active = true;
     const loadBacktest = async () => {
       try {
-        const response = await fetch(`/api/backtest/${symbol}`);
+        const response = await apiFetch(`/api/backtest/${symbol}`);
         if (!response.ok) throw new Error("Backtest data is unavailable.");
         const result: BacktestResult = await response.json();
         if (active) setBacktest(result);
@@ -642,11 +643,11 @@ function TradingDesk({ onLogout }: { onLogout?: () => void }) {
       notify("Could not request desktop notification permission.");
     }
   };
-  const toggleKill = async () => { try { const response = await fetch("/api/kill", { method: "POST" }); const result = await response.json(); setKilled(result.killed); await loadData(true); notify(result.message); } catch { notify("Unable to reach the safety controller."); } };
+  const toggleKill = async () => { try { const response = await apiFetch("/api/kill", { method: "POST" }); const result = await response.json(); setKilled(result.killed); await loadData(true); notify(result.message); } catch { notify("Unable to reach the safety controller."); } };
   const toggleExecution = useCallback(async () => {
     setExecutionBusy(true);
     try {
-      const response = await fetch("/api/execution", {
+      const response = await apiFetch("/api/execution", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ enabled: !account?.execution_enabled }),

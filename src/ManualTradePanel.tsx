@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { apiFetch } from "./api";
 
 type ManualOrderResponse = {
   detail?: string;
@@ -52,7 +53,7 @@ export function ManualTradePanel({
       loading = true;
       try {
         const fetchSide = async (side: "BUY" | "SELL") => {
-          const response = await fetch(
+          const response = await apiFetch(
             `/api/manual-order-levels?instrument=${instrument}&side=${side}`,
           );
           const result = await response.json();
@@ -126,7 +127,7 @@ export function ManualTradePanel({
     setBusy(true);
     setFeedback("");
     try {
-      const response = await fetch("/api/manual-order", {
+      const response = await apiFetch("/api/manual-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ instrument, side }),
