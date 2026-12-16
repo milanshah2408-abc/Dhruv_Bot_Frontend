@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: quant-pilot
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r backend/requirements.txt && npm ci --prefix frontend && npm run build --prefix frontend
+    startCommand: python -m uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/auth/status
+    disk:
+      name: quant-pilot-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: QP_PUBLIC_MODE
+        value: "true"
+      - key: QP_DISABLE_MT5
+        value: "true"
+      - key: QP_DB_PATH
+        value: /var/data/quant_pilot.sqlite3
+      - key: QP_AUTH_USERNAME
+        sync: false
+      - key: QP_AUTH_PASSWORD
+        sync: false
+      - key: QP_SESSION_SECRET
+        generateValue: true
