@@ -1,0 +1,16 @@
+{$QP_WORKER_HOST} {
+	@api path /api/*
+	@ws path /ws
+
+	handle @api {
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	handle @ws {
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	handle {
+		respond "Not Found" 404
+	}
+}
