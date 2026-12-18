@@ -1,0 +1,11 @@
+{
+  "name": "my-ai-trade-vercel-config",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@vercel/config": "0.16.3"
+  },
+  "overrides": {
+    "path-to-regexp": "6.3.0"
+  }
+}

@@ -1,56 +1,22 @@
-const configuredWorkerUrl = process.env.QP_WORKER_URL?.trim();
-if (!configuredWorkerUrl) {
-  throw new Error("Set QP_WORKER_URL to the public HTTPS URL of the Windows MT5 worker.");
-}
+import { deploymentEnv, routes, type VercelConfig } from "@vercel/config/v1";
 
-const workerUrl = new URL(configuredWorkerUrl);
-if (
-  workerUrl.protocol !== "https:"
-  || workerUrl.username
-  || workerUrl.password
-  || workerUrl.search
-  || workerUrl.hash
-) {
-  throw new Error("QP_WORKER_URL must be an HTTPS URL without credentials, query, or fragment.");
-}
+const workerBaseUrl = deploymentEnv("QP_WORKER_URL");
 
-const workerBaseUrl = workerUrl.toString().replace(/\/+$/, "");
-
-export const config = {
-  installCommand: "npm ci --prefix frontend",
+export const config: VercelConfig = {
+  installCommand: "npm ci && npm ci --prefix frontend",
   buildCommand: "npm run build --prefix frontend",
   outputDirectory: "frontend/dist",
   routes: [
-    {
-      src: "/api/(.*)",
-      dest: `${workerBaseUrl}/api/$1`,
-      transforms: [
-        {
-          type: "request.headers",
-          op: "set",
-          target: {
-            key: "x-origin-secret",
-          },
-          args: "$QP_ORIGIN_SECRET",
-          env: ["QP_ORIGIN_SECRET"],
-        },
-      ],
-    },
-    {
-      src: "/ws",
-      dest: `${workerBaseUrl}/ws`,
-      transforms: [
-        {
-          type: "request.headers",
-          op: "set",
-          target: {
-            key: "x-origin-secret",
-          },
-          args: "$QP_ORIGIN_SECRET",
-          env: ["QP_ORIGIN_SECRET"],
-        },
-      ],
-    },
+    routes.rewrite("/api/(.*)", `${workerBaseUrl}/api/$1`, {
+      requestHeaders: {
+        "x-origin-secret": deploymentEnv("QP_ORIGIN_SECRET"),
+      },
+    }),
+    routes.rewrite("/ws", `${workerBaseUrl}/ws`, {
+      requestHeaders: {
+        "x-origin-secret": deploymentEnv("QP_ORIGIN_SECRET"),
+      },
+    }),
     {
       handle: "filesystem",
     },
