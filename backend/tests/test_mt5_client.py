@@ -731,7 +731,7 @@ class MT5ClientTests(unittest.TestCase):
         self.assertEqual(result["status"], "placed")
         self.assertEqual(result["ticket"], 123)
         request = api.order_send.call_args.args[0]
-        self.assertEqual(request["tp"], 0.0)
+        self.assertEqual(request["tp"], 2020.0)
         self.assertEqual(result["managed_target"], 2020)
         self.assertLessEqual(len(request["comment"]), 29)
         self.assertTrue(request["comment"].endswith(comment_suffix))
@@ -760,6 +760,8 @@ class MT5ClientTests(unittest.TestCase):
         self.assertEqual(result["status"], "placed")
         api.order_check.assert_called_once()
         api.order_send.assert_called_once()
+        self.assertEqual(api.order_check.call_args.args[0]["tp"], 2020.0)
+        self.assertEqual(api.order_send.call_args.args[0]["tp"], 2020.0)
 
     def test_automated_position_closes_half_at_one_r_and_moves_stop_to_entry(self):
         symbol_info = SimpleNamespace(
@@ -872,7 +874,7 @@ class MT5ClientTests(unittest.TestCase):
         self.assertEqual(updates, [])
         api.order_send.assert_not_called()
 
-    def test_automated_target_is_deferred_until_two_minute_hold_expires(self):
+    def test_legacy_position_without_take_profit_gets_target_after_hold(self):
         symbol_info = SimpleNamespace(
             name="XAUUSD", point=0.01, digits=2, volume_min=0.01,
             volume_step=0.01, volume_max=100, trade_stops_level=10,

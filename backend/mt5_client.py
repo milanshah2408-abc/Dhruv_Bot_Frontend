@@ -1215,7 +1215,7 @@ class MT5Client:
                 "type": order_type,
                 "price": round(price, digits),
                 "sl": stop_loss,
-                "tp": 0.0,
+                "tp": take_profit,
                 "deviation": 20,
                 "magic": self._magic_number(),
                 "comment": f"{_ORDER_COMMENT_PREFIX}{comment_suffix}",
