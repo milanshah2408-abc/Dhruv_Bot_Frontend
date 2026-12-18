@@ -75,7 +75,7 @@ The Windows worker reads `MT5_LOGIN`, `MT5_PASSWORD`, and `MT5_SERVER` from the 
 
 ## Tests
 
-The API health endpoint is `http://localhost:8000/api/health`; agent events stream on `ws://localhost:8000/ws`.
+For a local run on the same computer, the API health endpoint is `http://localhost:8000/api/health` and agent events stream on `ws://localhost:8000/ws`. These `localhost` URLs are not reachable from Vercel or a phone. After configuring the public Windows worker and the `QP_WORKER_URL` and `QP_ORIGIN_SECRET` Vercel variables, use `https://<your-vercel-domain>/api/health` and `wss://<your-vercel-domain>/ws`; Vercel proxies those requests to the worker.
 
 
 ## Run 
