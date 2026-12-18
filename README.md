@@ -14,7 +14,13 @@ Install Python 3.10+ and Node.js 20+, then run these three commands from the pro
    python run.py
    ```
 
-Paper mode is enabled by default; no API key or broker is needed. Open [http://localhost:5173](http://localhost:5173). To restart, run `python run.py` again.
+Paper mode is enabled by default; no API key or broker is needed. Open [http://localhost:5173](http://localhost:5173). To restart, stop the existing process with `Ctrl+C` before running `python run.py` again.
+
+## Dashboard sign-in
+
+When authentication is enabled, sign in with `QP_AUTH_USERNAME` and `QP_AUTH_PASSWORD` from the repository-root `.env` file. The current local username is `owner`; the password is kept only in `.env` and is intentionally not written here or committed to Git. Open the dashboard through [http://localhost:5173](http://localhost:5173), which securely proxies requests to the local API.
+
+The Vercel page needs the Windows worker to be reachable over public HTTPS before sign-in and dashboard data can work. If it displays `Could not reach the trading desk`, check the worker/network connection; dashboard credentials cannot fix an unreachable API.
 
 ## Claude API key
 
